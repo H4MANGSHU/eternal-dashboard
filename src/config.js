@@ -20,7 +20,7 @@ const rawOrigin = env.DASHBOARD_ORIGIN && !(env.VERCEL === '1' && /^http:\/\/loc
 
 const cfg = {
   isProd, port,
-  backendUrl: normOrigin(env.BACKEND_URL, 'http://localhost:4000'),
+  backendUrl: normOrigin(env.BACKEND_URL, 'https://eternal-backend-henna.vercel.app/'),
   origin: normOrigin(rawOrigin, defaultOrigin),
   storeUrl: env.STORE_URL ? normOrigin(env.STORE_URL, '') : '',
   allowedHosts: (env.ALLOWED_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
