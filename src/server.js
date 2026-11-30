@@ -9,11 +9,12 @@ const cfg = require('./config');
 const makeProxy = require('./proxy');
 const backend = require('./backend');
 
+const rootDir = fs.existsSync(path.join(process.cwd(), 'views')) ? process.cwd() : path.join(__dirname, '..');
 const app = express();
 app.disable('x-powered-by');
 if (cfg.isProd) app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, '..', 'views'));
+app.set('views', path.join(rootDir, 'views'));
 app.set('view cache', true);
 app.set('etag', 'strong');
 
@@ -39,10 +40,12 @@ app.use(compression({ threshold: 512 }));
 // Only /api and /auth are proxied (the dashboard has no storefront media).
 app.use(['/api', '/auth', '/media/u', '/media/p', '/media/r'], makeProxy(cfg.backendUrl)); // /media/* = real & uploaded product photos shown in the dashboard
 
-const pub = path.join(__dirname, '..', 'public');
+const pub = path.join(rootDir, 'public');
 const assetV = (() => {
   const h = crypto.createHash('md5');
-  for (const d of ['css', 'js']) for (const f of fs.readdirSync(path.join(pub, d)).sort()) h.update(fs.statSync(path.join(pub, d, f)).mtimeMs + f);
+  try {
+    for (const d of ['css', 'js']) for (const f of fs.readdirSync(path.join(pub, d)).sort()) h.update(fs.statSync(path.join(pub, d, f)).mtimeMs + f);
+  } catch (_) { h.update('v1'); }
   return h.digest('hex').slice(0, 8);
 })();
 const longCache = cfg.isProd ? { maxAge: '365d', immutable: true } : { maxAge: 0 };
