@@ -1,0 +1,45 @@
+<% const P = tab === 'edit' ? data.p : { name: '', brand: 'EternalHouse', category: data.cats[0] || 'Outfits', subcategory: '', gender: 'Women', price_inr: '', stock: 10, active: true, description: '', sizes: 'XS, S, M, L, XL', color: '', material: '', images: [] };
+   const imgs = (P.images || []).filter(function(u){ return /^\/media\/u\//.test(u); }); %>
+<form class="pform" id="pform" data-id="<%= tab === 'edit' ? P.id : '' %>" novalidate>
+  <div class="pgrid">
+    <div class="pcol">
+      <label class="lbl" for="f-name">Name *</label><input class="field" id="f-name" name="name" value="<%= P.name %>" maxlength="120" required placeholder="e.g. Midnight Satin Slip Dress">
+      <div class="fpair">
+        <div><label class="lbl" for="f-brand">Brand / label</label><input class="field" id="f-brand" name="brand" value="<%= P.brand %>" maxlength="60" list="dl-brands"></div>
+        <div><label class="lbl" for="f-cat">Category</label><select class="field" id="f-cat" name="category"><% data.cats.forEach(function(c){ %><option <%= P.category===c?'selected':'' %>><%= c %></option><% }) %></select></div>
+      </div>
+      <div class="fpair">
+        <div><label class="lbl" for="f-sub">Style (sub-category)</label><input class="field" id="f-sub" name="subcategory" value="<%= P.subcategory %>" maxlength="60" list="dl-subs" placeholder="Maxi, Mini, Cocktail…"></div>
+        <div><label class="lbl" for="f-gen">For</label><select class="field" id="f-gen" name="gender"><% data.genders.forEach(function(c){ %><option <%= P.gender===c?'selected':'' %>><%= c %></option><% }) %></select></div>
+      </div>
+      <div class="fpair">
+        <div><label class="lbl" for="f-price">Price (₹) *</label><input class="field" id="f-price" name="price_inr" type="number" min="1" max="1000000" step="1" value="<%= P.price_inr %>" required></div>
+        <div><label class="lbl" for="f-stock">Stock (units)</label><input class="field" id="f-stock" name="stock" type="number" min="0" step="1" value="<%= P.stock %>"></div>
+      </div>
+      <div class="fpair">
+        <div><label class="lbl" for="f-sizes">Sizes</label><input class="field" id="f-sizes" name="sizes" value="<%= P.sizes %>" maxlength="80" placeholder="XS, S, M, L"></div>
+        <div><label class="lbl" for="f-color">Colour</label><input class="field" id="f-color" name="color" value="<%= P.color %>" maxlength="40"></div>
+      </div>
+      <label class="lbl" for="f-mat">Fabric / material</label><input class="field" id="f-mat" name="material" value="<%= P.material %>" maxlength="80" placeholder="Satin, cotton, crepe…">
+      <label class="lbl" for="f-desc">Description <span class="muted">(shown to customers)</span></label>
+      <textarea class="field" id="f-desc" name="description" rows="7" maxlength="3000" placeholder="Fit, fabric, care, occasion…"><%= P.description %></textarea>
+      <label class="chip-check mt-s"><input type="checkbox" name="active" <%= P.active ? 'checked' : '' %>> Visible in the store</label>
+    </div>
+    <div class="pcol">
+      <p class="lbl">Photos <span class="muted">(JPG / PNG / WebP · first = cover · up to 4)</span></p>
+      <label class="drop" for="f-files"><b>Click to choose photos</b><span class="muted fs12">or drop them here — large photos are shrunk automatically and appear live to shoppers</span></label>
+      <input id="f-files" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr">
+      <ul class="imgs" id="imgs" data-max="4">
+        <% imgs.forEach(function(u){ %><li data-url="<%= u %>"><img src="<%= u %>" alt="" width="120" height="150"><span class="cover-tag">Cover</span><button type="button" class="mini" data-cover>Make cover</button><button type="button" class="mini x" data-rm aria-label="Remove photo">✕</button></li><% }) %>
+      </ul>
+      <p class="muted fs12">No photos? A styled placeholder is generated until you upload some.</p>
+    </div>
+  </div>
+  <datalist id="dl-brands"><% data.brands.forEach(function(b){ %><option value="<%= b %>"><% }) %></datalist>
+  <datalist id="dl-subs"><% data.subcats.forEach(function(b){ %><option value="<%= b %>"><% }) %></datalist>
+  <div class="bar-row mt-m">
+    <button class="btn" type="submit" id="save"><%= tab === 'edit' ? 'Save changes' : 'Publish product' %></button>
+    <a class="btn ghost" href="/?tab=products">Cancel</a>
+    <% if (tab === 'edit') { %><button class="btn ghost danger" type="button" id="del">Hide from store</button><% } %>
+  </div>
+</form>

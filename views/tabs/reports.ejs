@@ -1,0 +1,86 @@
+<%
+  const d = data, days = d.daily, W = 720, H = 220, PL = 46, PR = 12, PT = 14, PB = 28;
+  const maxRev = Math.max.apply(null, days.map(function(x){ return x.revenue; }).concat([1]));
+  const nice = function(m){ const p = Math.pow(10, Math.floor(Math.log10(m))); const f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
+  const top = nice(maxRev), n = days.length;
+  const X = function(i){ return PL + (n === 1 ? 0 : i * (W - PL - PR) / (n - 1)); }, Y = function(v){ return PT + (H - PT - PB) * (1 - v / top); };
+  const line = days.map(function(x, i){ return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.revenue).toFixed(1); }).join(' ');
+  const area = line + ' L' + X(n - 1).toFixed(1) + ' ' + (H - PB) + ' L' + X(0).toFixed(1) + ' ' + (H - PB) + ' Z';
+  const short = function(v){ return v >= 100000 ? (v / 100000).toFixed(v % 100000 ? 1 : 0) + 'L' : v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k' : String(v); };
+  const step = Math.ceil(n / 8);
+  const chg = function(v){ return '<span class="delta ' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v) + '% from previous period</span>'; };
+  const catTotal = d.cats.reduce(function(a, c){ return a + c.revenue; }, 0);
+  let acc = 0;
+  const maxTop = Math.max.apply(null, d.top.map(function(t){ return t.revenue; }).concat([1]));
+%>
+<div class="range" role="group" aria-label="Date range">
+  <% [7,30,90].forEach(function(r){ %><a class="chip <%= d.days===r?'on':'' %>" href="/?tab=reports&amp;days=<%= r %>">Last <%= r %> days</a><% }) %>
+  <span class="muted fs12">Live Postgres metrics · previous <%= d.days %>d baseline</span>
+</div>
+<div class="kpis sl-kpis">
+  <div class="kpi sl-hero"><span class="eyebrow">Revenue</span><b><%= inr(d.cur.revenue) %></b><%- chg(d.delta.revenue) %></div>
+  <div class="kpi"><span class="eyebrow">Total Orders</span><b><%= d.cur.orders %></b><%- chg(d.delta.orders) %></div>
+  <div class="kpi"><span class="eyebrow">Avg. Order Value</span><b><%= inr(d.cur.aov) %></b><span class="delta muted">per paid order</span></div>
+  <div class="kpi"><span class="eyebrow">Units sold</span><b><%= d.cur.units %></b><%- chg(d.delta.units) %></div>
+  <div class="kpi"><span class="eyebrow">Customers</span><b><%= d.newCustomers %></b><span class="delta muted"><%= d.customers %> total active</span></div>
+  <div class="kpi"><a href="/?tab=orders"><span class="eyebrow">To pack &amp; ship</span><b><%= d.todo.to_pack %></b></a><span class="delta muted"><%= d.todo.awaiting_payment %> awaiting payment</span></div>
+</div>
+
+<div class="split2">
+  <div class="panel">
+    <div class="panel-h"><h3 class="h3">Sales Overtime</h3><span class="muted fs12">All time: <%= inr(d.all.revenue) %> · <%= d.all.orders %> orders</span></div>
+    <svg class="chart" viewBox="0 0 <%= W %> <%= H %>" role="img" aria-label="Revenue per day, last <%= d.days %> days">
+      <% [0, .25, .5, .75, 1].forEach(function(f){ const v = top * f; %><line class="grid" x1="<%= PL %>" x2="<%= W - PR %>" y1="<%= Y(v).toFixed(1) %>" y2="<%= Y(v).toFixed(1) %>"/><text class="axis" x="<%= PL - 6 %>" y="<%= (Y(v) + 3).toFixed(1) %>" text-anchor="end">₹<%= short(Math.round(v)) %></text><% }) %>
+      <path class="area" d="<%= area %>"/><path class="ln" d="<%= line %>"/>
+      <% days.forEach(function(x, i){ %><circle class="dot" cx="<%= X(i).toFixed(1) %>" cy="<%= Y(x.revenue).toFixed(1) %>" r="<%= n > 40 ? 2 : 3.5 %>"><title><%= new Date(x.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %>: <%= inr(x.revenue) %> · <%= x.orders %> order<%= x.orders === 1 ? '' : 's' %></title></circle>
+        <% if (i % step === 0) { %><text class="axis" x="<%= X(i).toFixed(1) %>" y="<%= H - 8 %>" text-anchor="middle"><%= new Date(x.day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %></text><% } %><% }) %>
+    </svg>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3 class="h3">Top Selling Product</h3><a class="chip" href="/?tab=products">See All Product</a></div>
+    <% if (!d.top.length) { %><p class="muted mt-s">No completed customer sales in this period yet — once orders settle, top sellers appear automatically.</p><% } else { %>
+    <table class="tbl mt-s"><thead><tr><th>Piece</th><th>Units</th><th>Revenue</th><th class="barcol">Stock</th></tr></thead><tbody>
+    <% d.top.forEach(function(r){ %><tr>
+      <td><div class="sl-prod-cell">
+        <% if (r.thumb || r.id) { %><img class="thumb" src="<%= r.thumb || ('/media/p/' + r.id + '/1.svg') %>" alt="" width="40" height="50" loading="lazy"><% } %>
+        <div><% if (r.id) { %><a href="/?tab=edit&amp;id=<%= r.id %>"><b><%= r.brand %> — <%= r.name %></b></a><% } else { %><b><%= r.brand %> — <%= r.name %></b><% } %></div>
+      </div></td>
+      <td><%= r.units %></td>
+      <td><%= inr(r.revenue) %></td>
+      <td class="barcol">
+        <span class="fs12 muted"><%= r.stock !== undefined && r.stock !== null ? r.stock + ' left' : '' %></span>
+        <svg class="hbar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="hb0"/><rect width="<%= Math.max(2, Math.round(r.revenue / maxTop * 100)) %>" height="6" class="hb1"/></svg>
+      </td>
+    </tr><% }) %></tbody></table>
+    <% } %>
+  </div>
+</div>
+
+<div class="split2 mt-m">
+  <div class="panel"><h3 class="h3">Sales by category</h3>
+    <% if (!d.cats.length) { %><p class="muted">No sales in this period</p><% } else { %>
+    <div class="donut-w"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Revenue share by category"><circle class="ring" cx="21" cy="21" r="15.9155"/>
+      <% d.cats.forEach(function(c, i){ const pct = catTotal ? c.revenue / catTotal * 100 : 0; const off = 25 - acc; acc += pct; %><circle class="seg c<%= i % 6 %>" cx="21" cy="21" r="15.9155" stroke-dasharray="<%= pct.toFixed(2) %> <%= (100 - pct).toFixed(2) %>" stroke-dashoffset="<%= off.toFixed(2) %>"><title><%= c.category %>: <%= inr(c.revenue) %></title></circle><% }) %></svg>
+      <ul class="legend"><% d.cats.forEach(function(c, i){ %><li><i class="sw c<%= i % 6 %>"></i><span><%= c.category %></span><b><%= inr(c.revenue) %></b><span class="muted"><%= c.units %> pcs · <%= catTotal ? Math.round(c.revenue / catTotal * 100) : 0 %>%</span></li><% }) %></ul></div><% } %>
+  </div>
+  <div class="panel"><h3 class="h3">Top regions</h3>
+    <table class="tbl"><thead><tr><th>State</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>
+    <% if (!d.states.length) { %><tr><td colspan="3" class="muted">No sales in this period</td></tr><% } %>
+    <% d.states.forEach(function(s){ %><tr><td><%= s.state %></td><td><%= s.orders %></td><td><%= inr(s.revenue) %></td></tr><% }) %></tbody></table></div>
+</div>
+
+<div class="split2 mt-m">
+  <div class="panel"><h3 class="h3">Latest Orders</h3>
+    <table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>
+    <% if (!d.recent.length) { %><tr><td colspan="4" class="muted">No real orders yet</td></tr><% } %>
+    <% d.recent.forEach(function(r){ %><tr><td><b><%= r.order_no %></b><% if (r.item_name) { %><div class="fs12 muted"><%= r.item_name %></div><% } %></td><td class="fs12"><%= r.email %></td><td><%= inr(r.total) %></td><td><span class="badge <%= r.status %>"><%= r.status.replace('_',' ') %></span></td></tr><% }) %></tbody></table></div>
+  <div class="panel"><h3 class="h3">Low stock <span class="muted fs12">· <%= d.products.n %> live, <%= d.products.sold_out %> sold out</span></h3>
+    <table class="tbl"><thead><tr><th>Piece</th><th>Stock</th><th></th></tr></thead><tbody>
+    <% if (!d.low.length) { %><tr><td colspan="3" class="muted">Everything is well stocked</td></tr><% } %>
+    <% d.low.forEach(function(r){ %><tr><td><%= r.brand %> — <%= r.name %></td><td><span class="badge <%= r.stock === 0 ? 'cancelled' : 'processing' %>"><%= r.stock === 0 ? 'sold out' : r.stock %></span></td><td><a class="chip" href="/?tab=edit&amp;id=<%= r.id %>">Restock</a></td></tr><% }) %></tbody></table></div>
+</div>
+<h3 class="h3 mt-l">Orders by status</h3>
+<p><% if (!d.st.length) { %><span class="muted">No orders yet</span><% } %><% d.st.forEach(function(s){ %><span class="badge <%= s.status %>"><%= s.status.replace('_',' ') %> · <%= s.n %></span> <% }) %></p>
+<h3 class="h3 mt-m">Email delivery</h3>
+<p><% if (!d.mails.length) { %><span class="muted">No emails yet</span><% } %><% d.mails.forEach(function(m){ %><span class="badge <%= m.status %>"><%= m.status %> · <%= m.n %></span> <% }) %></p>

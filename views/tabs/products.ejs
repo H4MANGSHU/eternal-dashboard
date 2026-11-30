@@ -1,0 +1,12 @@
+<div class="bar-row">
+  <form method="get" class="grow"><input type="hidden" name="tab" value="products"><input class="field w-s" name="q" value="<%= data.q %>" placeholder="Search products" aria-label="Search"></form>
+  <a class="btn" href="/?tab=new">+ Add product</a>
+</div>
+<p class="muted fs12 mb-m">Showing <%= data.rows.length %> of <%= data.total %><%= data.total > data.lim ? ' — search to narrow down' : '' %>. Price, stock and Live save automatically; use Edit for the description and photos.</p>
+<table class="tbl"><thead><tr><th></th><th>Piece</th><th>Category</th><th>Price ₹</th><th>Stock</th><th>Live</th><th></th></tr></thead><tbody>
+<% if (!data.rows.length) { %><tr><td colspan="7" class="muted">No products match</td></tr><% } %>
+<% data.rows.forEach(function(r){ %><tr data-id="<%= r.id %>"><td class="th"><% if (r.thumb) { %><img class="thumb" src="<%= r.thumb %>" alt="" width="40" height="50" loading="lazy"><% } %></td><td><%= r.brand %> — <%= r.name %></td><td><%= r.category %></td>
+  <td><input class="field" type="number" min="1" max="1000000" name="price_inr" value="<%= r.price_inr %>" data-admin-product aria-label="Price"></td>
+  <td><input class="field" type="number" min="0" name="stock" value="<%= r.stock %>" data-admin-product aria-label="Stock"></td>
+  <td><input type="checkbox" name="active" <%= r.active ? 'checked' : '' %> data-admin-product aria-label="Active"></td>
+  <td><a class="chip" href="/?tab=edit&amp;id=<%= r.id %>">Edit</a> <button class="chip danger-chip" data-delete-product="<%= r.id %>" data-delete-name="<%= r.brand %> — <%= r.name %>">Delete</button></td></tr><% }) %></tbody></table>

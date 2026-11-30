@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="csrf" content="<%= csrf %>">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title><%= title %></title>
+<link rel="stylesheet" href="/css/app.css?v=<%= v %>">
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="/js/dashboard.js?v=<%= v %>" defer></script>
+</head>
+<body class="dash dash-salleist">
+<%
+  const admRaw = user ? ((user.name && !user.name.includes('@') ? user.name : (user.email ? user.email.split('@')[0] : 'Admin'))) : 'Admin';
+  const admName = String(admRaw).split(/\s+/)[0] || 'Admin';
+%>
+<header class="hdr stuck dash-hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="/" aria-label="EternalHouse admin">
+      <span class="dash-mark" aria-hidden="true">E</span>
+      <span>ETERNALHOUSE</span>
+    </a>
+    <form class="dash-q" method="get" action="/" role="search">
+      <input type="hidden" name="tab" value="products">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" name="q" placeholder="Search inventory…" maxlength="60" aria-label="Search inventory">
+    </form>
+    <div class="hdr-r">
+      <% if (storeUrl) { %><a class="dash-pill" href="<%= storeUrl %>">View store ↗</a><% } %>
+      <% if (user) { %>
+        <div class="dash-user">
+          <span class="dash-uav" aria-hidden="true"><%= admName.slice(0, 1).toUpperCase() %></span>
+          <div><b><%= admName %></b><span><%= user.email %></span></div>
+        </div>
+        <form method="post" action="/auth/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="dash-out" type="submit">Sign out</button></form>
+      <% } %>
+    </div>
+  </div>
+</header>
+<main id="main" class="dash-main">

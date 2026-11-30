@@ -1,0 +1,3 @@
+    <table class="tbl"><thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Role</th></tr></thead><tbody>
+    <% data.rows.forEach(function(r){ %><tr><td><%= r.name %></td><td><%= r.email %></td><td><%= new Date(r.created_at).toLocaleDateString('en-IN') %></td>
+      <td><select class="field" data-admin-role="<%= r.id %>" data-prev="<%= r.role %>" aria-label="Role"<% if (r.id === user.id) { %> disabled title="You cannot change your own role"<% } %>><option <%= r.role==='customer'?'selected':'' %>>customer</option><option <%= r.role==='admin'?'selected':'' %>>admin</option></select></td></tr><% }) %></tbody></table>
