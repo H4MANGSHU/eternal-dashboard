@@ -2,7 +2,8 @@
    const imgs = (P.images || []).filter(function(u){ return /^\/media\/u\//.test(u); }); %>
 <form class="pform" id="pform" data-id="<%= tab === 'edit' ? P.id : '' %>" novalidate>
   <div class="pgrid">
-    <div class="pcol">
+    <div class="panel pcol">
+      <h3 class="h3">Product details</h3>
       <label class="lbl" for="f-name">Name *</label><input class="field" id="f-name" name="name" value="<%= P.name %>" maxlength="120" required placeholder="e.g. Midnight Satin Slip Dress">
       <div class="fpair">
         <div><label class="lbl" for="f-brand">Brand / label</label><input class="field" id="f-brand" name="brand" value="<%= P.brand %>" maxlength="60" list="dl-brands"></div>
@@ -25,7 +26,8 @@
       <textarea class="field" id="f-desc" name="description" rows="7" maxlength="3000" placeholder="Fit, fabric, care, occasion…"><%= P.description %></textarea>
       <label class="chip-check mt-s"><input type="checkbox" name="active" <%= P.active ? 'checked' : '' %>> Visible in the store</label>
     </div>
-    <div class="pcol">
+    <div class="panel pcol">
+      <h3 class="h3">Product media</h3>
       <p class="lbl">Photos <span class="muted">(JPG / PNG / WebP · first = cover · up to 4)</span></p>
       <label class="drop" for="f-files"><b>Click to choose photos</b><span class="muted fs12">or drop them here — large photos are shrunk automatically and appear live to shoppers</span></label>
       <input id="f-files" type="file" accept="image/jpeg,image/png,image/webp" multiple class="sr">
@@ -37,9 +39,9 @@
   </div>
   <datalist id="dl-brands"><% data.brands.forEach(function(b){ %><option value="<%= b %>"><% }) %></datalist>
   <datalist id="dl-subs"><% data.subcats.forEach(function(b){ %><option value="<%= b %>"><% }) %></datalist>
-  <div class="bar-row mt-m">
+  <div class="panel bar-row mt-m form-act">
     <button class="btn" type="submit" id="save"><%= tab === 'edit' ? 'Save changes' : 'Publish product' %></button>
     <a class="btn ghost" href="/?tab=products">Cancel</a>
-    <% if (tab === 'edit') { %><button class="btn ghost danger" type="button" id="del">Hide from store</button><% } %>
+    <% if (tab === 'edit') { %><button class="btn ghost danger ml-a" type="button" id="del">Hide from store</button><% } %>
   </div>
 </form>

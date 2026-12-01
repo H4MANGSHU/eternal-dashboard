@@ -21,15 +21,11 @@
   <div class="wrap hdr-in">
     <a class="logo" href="/" aria-label="EternalHouse admin">
       <span class="dash-mark" aria-hidden="true">E</span>
-      <span>ETERNALHOUSE</span>
+      <span class="dash-word">ETERNALHOUSE</span>
+      <span class="dash-tag">Admin</span>
     </a>
-    <form class="dash-q" method="get" action="/" role="search">
-      <input type="hidden" name="tab" value="products">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input type="search" name="q" placeholder="Search inventory…" maxlength="60" aria-label="Search inventory">
-    </form>
     <div class="hdr-r">
-      <% if (storeUrl) { %><a class="dash-pill" href="<%= storeUrl %>">View store ↗</a><% } %>
+      <% if (storeUrl && !/REPLACE_WITH_/i.test(storeUrl)) { %><a class="dash-pill" href="<%= storeUrl %>">View store ↗</a><% } %>
       <% if (user) { %>
         <div class="dash-user">
           <span class="dash-uav" aria-hidden="true"><%= admName.slice(0, 1).toUpperCase() %></span>

@@ -1,3 +1,8 @@
 <%- include('partials/head') %>
-<div class="wrap empty"><p class="eyebrow"><%= status %></p><h2><%= status === 404 ? "Not found" : "Something went wrong" %></h2><p class="muted"><%= message %></p><p class="mt-m"><a class="btn" href="/">Back to the control room</a></p></div>
+<div class="wrap auth-wrap"><div class="auth err-card">
+  <div class="err-code"><%= status %></div>
+  <h1><%= status === 404 ? "Page not found" : status === 503 ? "Service unavailable" : "Something went wrong" %></h1>
+  <p class="muted auth-sub"><%= message %></p>
+  <p class="mt-m"><a class="btn" href="/">Back to the control room</a></p>
+</div></div>
 <%- include('partials/foot') %>

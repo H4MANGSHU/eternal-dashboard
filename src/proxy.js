@@ -22,6 +22,11 @@ module.exports = function makeProxy(target) {
     const up = lib.request({ protocol: u.protocol, hostname: u.hostname, port: u.port || (u.protocol === 'https:' ? 443 : 80),
       method: req.method, path: req.originalUrl, headers, timeout: 30000 }, (r) => {
       const h = { ...r.headers }; HOP.forEach((k) => delete h[k]);
+      if (r.statusCode === 403 && req.method === 'POST' && /^\/auth\/admin-login(\?|$)/.test(req.originalUrl) && /text\/html/i.test(req.headers.accept || '')) {
+        r.resume();
+        res.redirect(303, '/login?e=csrf');
+        return;
+      }
       res.writeHead(r.statusCode, h);
       r.pipe(res);
     });

@@ -30,6 +30,7 @@ const stub = http.createServer((req, res) => {
   if (m && DATA[m[1]]) return role ? (role.role === 'admin' ? j(200, { ctx: ctx(role), ...DATA[m[1]] }) : j(403, { error: 'Admins only' })) : j(401, { error: 'Please sign in' });
   if (u === '/api/admin/products/1' && req.method === 'POST') return j(200, { ok: true });
   if (u === '/api/admin/product/1/delete' && req.method === 'POST') return j(200, { ok: true, mode: 'deleted' });
+  if (u === '/auth/admin-login' && req.method === 'POST') return j(403, { error: 'Invalid CSRF token' });
   if (u === '/api/admin/product/5' && req.method === 'GET') return role ? j(200, { ctx: ctx(role), p: { id: 5, name: 'Rose Dress', brand: 'Maison', category: 'Dress', subcategory: '', gender: 'Women', price_inr: 1499, stock: 3, active: true, description: 'Soft crepe', sizes: 'S, M', color: 'Rose', material: '', images: ['/media/u/7'] }, ...DATA.meta }) : j(401, { error: 'Please sign in' });
   j(404, { error: 'Not found' });
 });
@@ -45,6 +46,10 @@ const stub = http.createServer((req, res) => {
     const l = await (await get('/login')).text(); ok('login page: Google link carries app=dashboard', /\/auth\/google\?app=dashboard/.test(l));
     ok('login page: username/password form posts to /auth/admin-login', /action="\/auth\/admin-login"/.test(l) && /name="username"/.test(l) && /type="password"/.test(l));
     ok('login error messages', /Wrong username or password/.test(await (await get('/login?e=badcreds')).text()));
+    ok('csrf error message renders cleanly', /origin was rejected/.test(await (await get('/login?e=csrf')).text()));
+    ok('header search inventory bar is removed', !/Search inventory/.test(l));
+    const csrfPost = await fetch(`http://localhost:${PORT}/auth/admin-login`, { method: 'POST', redirect: 'manual', headers: { accept: 'text/html', 'content-type': 'application/x-www-form-urlencoded' }, body: 'username=x&password=y' });
+    ok('form POST /auth/admin-login 403 redirects to /login?e=csrf', csrfPost.status === 303 && csrfPost.headers.get('location') === '/login?e=csrf');
     for (const t of ['reports', 'products', 'new', 'edit&id=5', 'orders', 'users', 'emails']) { const r = await get('/?tab=' + t, 'as=admin'); const h = await r.text(); ok(`admin tab "${t}" renders`, r.status === 200 && /Inventory &amp; Admin/.test(h) && !/undefined|NaN/.test(h)); }
     const rep = await (await get('/?tab=reports', 'as=admin')).text(); ok('reports: 14-point revenue chart, KPIs, category donut, top sellers', (rep.match(/class="dot"/g) || []).length === 14 && /Units sold/.test(rep) && /class="seg c0"/.test(rep) && /Maison — Piece/.test(rep));
     const nf = await (await get('/?tab=new', 'as=admin')).text(); ok('add-product form has name, price, description, photo upload', /name="name"/.test(nf) && /name="price_inr"/.test(nf) && /name="description"/.test(nf) && /id="f-files"/.test(nf));

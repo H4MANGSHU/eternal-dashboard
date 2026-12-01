@@ -71,6 +71,7 @@ app.get('/login', wrap(async (req, res) => {
   const d = r.json;
   if (d.ctx.user && d.ctx.user.role === 'admin') return res.redirect(safeNext(req.query.next));
   const errs = { not_configured: 'Google sign-in is not set up on this server yet.', expired: 'That sign-in attempt expired (or your browser blocked cookies). Please try again.',
+    csrf: 'Your sign-in form session expired or origin was rejected. Refresh and try again (ensure DASHBOARD_ORIGIN matches on the backend).',
     unverified: 'Your Google email is not verified.', failed: 'Google sign-in failed. Please try again.', access_denied: 'Sign-in was cancelled.',
     bad_client: 'Google rejected this site’s credentials. The site owner needs to check the Google client ID and secret.',
     invalid_request: 'Google could not start the sign-in. Please try again.', redirect_uri_mismatch: 'Google sign-in is misconfigured (redirect URI mismatch).',

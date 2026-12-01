@@ -1,17 +1,17 @@
-<div class="bar-row">
+<div class="panel toolbar-card">
   <form id="test-mail-form" class="bar-row grow" novalidate>
     <input class="field w-s" type="email" name="to" value="eternalhouse66@gmail.com" placeholder="Test recipient email" required maxlength="120" aria-label="Test recipient">
     <button class="btn" type="submit" id="test-mail-btn">Send test email (Brevo SMTP)</button>
   </form>
   <span class="muted fs12" id="test-mail-msg" role="status" aria-live="polite"></span>
 </div>
-<table class="tbl"><thead><tr><th>#</th><th>To</th><th>Subject</th><th>Kind</th><th>Status</th><th>Details / Error</th></tr></thead><tbody>
-<% if (!data.rows.length) { %><tr><td colspan="6" class="muted">No emails yet</td></tr><% } %>
+<div class="panel tbl-card"><div class="tbl-scroll"><table class="tbl"><thead><tr><th>#</th><th>To</th><th>Subject</th><th>Kind</th><th>Status</th><th>Details / Error</th></tr></thead><tbody>
+<% if (!data.rows.length) { %><tr><td colspan="6" class="muted empty-cell">No emails queued yet.</td></tr><% } %>
 <% data.rows.forEach(function(r){ %><tr>
-  <td><%= r.id %></td>
-  <td><%= r.to_email %></td>
+  <td class="muted"><%= r.id %></td>
+  <td><b><%= r.to_email %></b></td>
   <td><%= r.subject %></td>
-  <td><%= r.kind %></td>
+  <td><span class="cat-pill"><%= r.kind %></span></td>
   <td><span class="badge <%= r.status %>"><%= r.status %></span></td>
   <td class="fs12 muted"><%= r.error || '—' %></td>
-</tr><% }) %></tbody></table>
+</tr><% }) %></tbody></table></div></div>

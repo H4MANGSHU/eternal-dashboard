@@ -5,23 +5,45 @@
     ['products', 'Products', 'M20 7l-8-4-8 4v10l8 4 8-4V7zM4 7l8 4m0 0l8-4m-8 4v10'],
     ['new', 'Add product', 'M12 5v14M5 12h14'],
     ['orders', 'Orders', 'M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zM3 6h18M16 10a4 4 0 01-8 0'],
-    ['users', 'Customer', 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8'],
+    ['users', 'Customers', 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8'],
     ['emails', 'Emails', 'M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm18 2l-10 7L2 6']
   ];
   const cur = tab === 'edit' ? 'products' : tab;
   const admRaw = user ? ((user.name && !user.name.includes('@') ? user.name : (user.email ? user.email.split('@')[0] : 'Admin'))) : 'Admin';
   const admName = String(admRaw).split(/\s+/)[0] || 'Admin';
+  const SUBTITLES = {
+    reports: 'Real-time storefront metrics, order pipeline, and revenue analytics',
+    products: 'Inline price, stock, visibility edits, or permanent deletion',
+    new: 'Create a new piece — photos and changes go live immediately',
+    edit: 'Update pricing, stock, media gallery, or details',
+    orders: 'Track fulfillment, verify payments, and update shipping stages',
+    users: 'Review registered customer accounts and administrator permissions',
+    emails: 'Brevo SMTP delivery outbox and live HTML template testing'
+  };
 %>
 <div class="shell">
   <aside class="side" aria-label="Admin sections">
     <p class="side-cap">MENU</p>
-    <% NAV.forEach(function(n){ %><a class="side-a <%= cur===n[0]?'on':'' %>" href="/?tab=<%= n[0] %>"<%= cur===n[0]?' aria-current=page':'' %>><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= n[2] %>"/></svg><span><%= n[1] %></span></a><% }) %>
+    <nav class="side-nav">
+      <% NAV.forEach(function(n){ %><a class="side-a <%= cur===n[0]?'on':'' %>" href="/?tab=<%= n[0] %>"<%= cur===n[0]?' aria-current=page':'' %>><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= n[2] %>"/></svg><span><%= n[1] %></span></a><% }) %>
+    </nav>
+    <div class="side-foot">
+      <span class="side-dot" aria-hidden="true"></span>
+      <span>Live store connected</span>
+    </div>
   </aside>
   <section class="pane">
     <div class="page-h">
-      <p class="eyebrow">Inventory &amp; Admin</p>
-      <h1><%= tab==='reports' ? 'Welcome back, ' + admName + '!' : tab==='new' ? 'Add a product' : tab==='edit' ? 'Edit product' : ({products:'Products',orders:'Orders',users:'Customers',emails:'Emails'})[tab] %></h1>
-      <p class="muted fs12"><%= tab==='reports' ? 'Here is your real-time live store data and sales overview' : 'Changes publish immediately to all shoppers' %></p>
+      <div>
+        <p class="eyebrow">Inventory &amp; Admin</p>
+        <h1><%= tab==='reports' ? 'Welcome back, ' + admName + '!' : tab==='new' ? 'Add a product' : tab==='edit' ? 'Edit product' : ({products:'Products',orders:'Orders',users:'Customers',emails:'Emails'})[tab] %></h1>
+        <p class="muted fs12"><%= SUBTITLES[tab] || 'Changes publish immediately to all shoppers' %></p>
+      </div>
+      <% if (tab === 'reports' || tab === 'products') { %>
+      <div class="page-act">
+        <a class="btn" href="/?tab=new">+ Add product</a>
+      </div>
+      <% } %>
     </div>
     <div class="ovx">
     <% if (tab === 'reports') { %><%- include('tabs/reports') %>
