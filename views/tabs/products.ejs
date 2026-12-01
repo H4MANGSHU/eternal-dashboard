@@ -8,7 +8,7 @@
 </div>
 <div class="panel tbl-card"><div class="tbl-scroll"><table class="tbl"><thead><tr><th></th><th>Piece</th><th>Category</th><th>Price ₹</th><th>Stock</th><th>Live</th><th class="tr">Actions</th></tr></thead><tbody>
 <% if (!data.rows.length) { %><tr><td colspan="7" class="muted empty-cell">No products match this filter.</td></tr><% } %>
-<% data.rows.forEach(function(r){ %><tr data-id="<%= r.id %>"><td class="th"><% if (r.thumb) { %><img class="thumb" src="<%= r.thumb %>" alt="" width="40" height="50" loading="lazy"><% } %></td><td><b class="piece-name"><%= r.brand %></b> — <%= r.name %></td><td><span class="cat-pill"><%= r.category %></span></td>
+<% data.rows.forEach(function(r){ %><tr data-id="<%= r.id %>"><td class="th"><img class="thumb" src="<%= r.thumb || ('/media/p/' + r.id + '/1.svg') %>" alt="" width="40" height="50" loading="lazy"></td><td><b class="piece-name"><%= r.brand %></b> — <%= r.name %></td><td><span class="cat-pill"><%= r.category %></span></td>
   <td><input class="field num-in" type="number" min="1" max="1000000" name="price_inr" value="<%= r.price_inr %>" data-admin-product aria-label="Price"></td>
   <td><input class="field num-in" type="number" min="0" name="stock" value="<%= r.stock %>" data-admin-product aria-label="Stock"></td>
   <td><label class="live-chk"><input type="checkbox" name="active" <%= r.active ? 'checked' : '' %> data-admin-product aria-label="Active"></label></td>

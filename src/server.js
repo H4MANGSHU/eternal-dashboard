@@ -70,14 +70,15 @@ app.get('/login', wrap(async (req, res) => {
   if (r.status >= 400 || !r.json.ctx) { const e = new Error(r.json.error || 'Backend error'); e.status = r.status >= 400 ? r.status : 502; throw e; }
   const d = r.json;
   if (d.ctx.user && d.ctx.user.role === 'admin') return res.redirect(safeNext(req.query.next));
-  const errs = { not_configured: 'Google sign-in is not set up on this server yet.', expired: 'That sign-in attempt expired (or your browser blocked cookies). Please try again.',
+  const errs = { not_configured: 'Sign-in is not set up on this server yet.', expired: 'That sign-in attempt expired (or your browser blocked cookies). Please try again.',
     csrf: 'Your sign-in form session expired or origin was rejected. Refresh and try again (ensure DASHBOARD_ORIGIN matches on the backend).',
-    unverified: 'Your Google email is not verified.', failed: 'Google sign-in failed. Please try again.', access_denied: 'Sign-in was cancelled.',
-    bad_client: 'Google rejected this site’s credentials. The site owner needs to check the Google client ID and secret.',
-    invalid_request: 'Google could not start the sign-in. Please try again.', redirect_uri_mismatch: 'Google sign-in is misconfigured (redirect URI mismatch).',
+    pw_only: 'Admin dashboard requires administrator username and password.',
+    unverified: 'Your email is not verified.', failed: 'Sign-in failed. Please try again.', access_denied: 'Sign-in was cancelled.',
+    bad_client: 'Sign-in configuration error. Check backend credentials.',
+    invalid_request: 'Could not start sign-in. Please try again.', redirect_uri_mismatch: 'Sign-in redirect mismatch.',
     badcreds: 'Wrong username or password.', locked: 'Too many attempts. Please wait a few minutes.', pw_not_configured: 'Password sign-in is not set up.' };
   view(res, 'login', d.ctx, { title: 'Sign in — EternalHouse Admin', next: safeNext(req.query.next), error: errs[req.query.e] || (req.query.e ? 'Sign-in error.' : ''),
-    notAdmin: !!d.ctx.user, redirectUri: d.ctx.cfg.redirectUris && d.ctx.cfg.redirectUris.dashboard });
+    notAdmin: !!d.ctx.user });
 }));
 
 app.get('/', wrap(async (req, res) => {

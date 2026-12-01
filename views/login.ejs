@@ -1,32 +1,81 @@
-<%- include('partials/head') %>
-<div class="wrap auth-wrap"><div class="auth">
-  <div class="auth-crest" aria-hidden="true">E</div>
-  <p class="eyebrow">Control room</p><h1>Admin sign-in</h1><p class="muted auth-sub">Sign in with your administrator credentials to manage products, orders, and analytics.</p>
-  <% if (notAdmin) { %><div class="alert" role="alert">You are signed in as <b><%= user.email %></b>, which is not an admin. Sign in with the admin account.</div><% } %>
-  <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
-  <% if (cfg.adminPasswordLogin) { %>
-  <form method="post" action="/auth/admin-login" class="pwform" autocomplete="on">
-    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
-    <label class="lbl" for="u">Username</label><input class="field" id="u" name="username" autocomplete="username" placeholder="Enter admin username" required maxlength="80" autofocus>
-    <label class="lbl" for="p">Password</label><input class="field" id="p" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required maxlength="200">
-    <button class="btn block" type="submit">Sign in</button>
-  </form>
-  <% } %>
-  <% if (cfg.googleConfigured) { %>
-  <div class="or-line"><span>or</span></div>
-  <a class="gbtn" href="/auth/google?app=dashboard&amp;next=<%= encodeURIComponent(next) %>">
-    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-    Continue with Google</a>
-  <% } else if (!cfg.adminPasswordLogin) { %>
-  <div class="alert" role="alert">No sign-in method is configured. Set ADMIN_USERNAME + ADMIN_PASSWORD_HASH (or Google OAuth keys) in backend environment variables.</div>
-  <% } %>
-  <% if (!cfg.isProd) { %>
-  <div class="dev"><p class="eyebrow">Developer notes</p>
-    <p class="muted fs12">Google sign-in <%= cfg.googleConfigured ? 'is configured. Register this exact redirect URI on the Google OAuth client:' : 'is NOT configured (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET missing in backend/.env). Once set, register this redirect URI:' %></p><code><%= redirectUri %></code>
-    <% if (cfg.devLogin) { %>
-    <form method="post" action="/auth/dev" class="devform"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="next" value="<%= next %>">
-      <input class="field" name="email" type="email" value="admin@eternalhouse.local" aria-label="Dev email"><button class="btn ghost block" type="submit">Dev sign-in (no Google)</button></form>
-    <% } %>
-  </div><% } %>
-</div></div>
-<%- include('partials/foot') %>
+<%- include('partials/auth-head') %>
+<main id="main" class="auth-stage">
+  <div class="auth-split">
+    <section class="auth-brand" aria-label="EternalHouse Control Room">
+      <div class="auth-brand-top">
+        <a class="auth-lockup" href="/">
+          <span class="auth-badge-e" aria-hidden="true">E</span>
+          <span>ETERNALHOUSE</span>
+        </a>
+        <span class="auth-chip">CONTROL ROOM</span>
+      </div>
+      <div class="auth-brand-body">
+        <h1>Storefront Operations &amp; Analytics</h1>
+        <p>Manage live catalog pricing, product media, inventory stock, customer orders, and transactional email delivery from one unified console.</p>
+        <ul class="auth-pillars">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7l-8-4-8 4v10l8 4 8-4V7zM4 7l8 4m0 0l8-4m-8 4v10"/></svg>
+            <div><b>Real-time Catalog</b><span>Instant updates to PostgreSQL &amp; product photography</span></div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            <div><b>Live Sales &amp; Stock Alerts</b><span>Direct SQL analytics across revenue, orders &amp; regions</span></div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm18 2l-10 7L2 6"/></svg>
+            <div><b>Fulfillment &amp; Outbox</b><span>Order status progression and Brevo HTML email tracking</span></div>
+          </li>
+        </ul>
+      </div>
+      <div class="auth-brand-foot">
+        <span>Restricted administrator portal</span>
+        <% if (storeUrl && !/REPLACE_WITH_/i.test(storeUrl)) { %><a href="<%= storeUrl %>">Return to store ↗</a><% } %>
+      </div>
+    </section>
+
+    <section class="auth-card" aria-label="Administrator sign in">
+      <div class="auth-card-in">
+        <p class="eyebrow">Administrator Access</p>
+        <h2>Admin Sign In</h2>
+        <p class="muted auth-desc">Sign in with your administrator username and password to open the control room.</p>
+
+        <% if (notAdmin) { %>
+        <div class="alert" role="alert">
+          You are signed in as <b><%= user.email %></b>, which is not an admin. Sign out or enter administrator credentials below.
+        </div>
+        <% } %>
+        <% if (error) { %><div class="alert" role="alert"><%= error %></div><% } %>
+
+        <% if (cfg.adminPasswordLogin) { %>
+        <form method="post" action="/auth/admin-login" class="pwform" autocomplete="on">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <label class="lbl" for="u">Username</label>
+          <input class="field" id="u" name="username" autocomplete="username" placeholder="Enter admin username" required maxlength="80" autofocus>
+
+          <label class="lbl" for="p">Password</label>
+          <div class="pw-box">
+            <input class="field" id="p" name="password" type="password" autocomplete="current-password" placeholder="Enter admin password" required maxlength="200">
+            <button type="button" class="pw-eye" data-pw-toggle="p" aria-label="Show password">Show</button>
+          </div>
+
+          <button class="btn block auth-submit" type="submit">Sign in to Control Room</button>
+        </form>
+        <% } else { %>
+        <div class="alert" role="alert">Administrator login is not configured. Set <code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD_HASH</code> in backend environment variables.</div>
+        <% } %>
+
+        <% if (notAdmin) { %>
+        <form method="post" action="/auth/logout" class="mt-s">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn ghost block" type="submit">Sign out current account</button>
+        </form>
+        <% } %>
+
+        <p class="auth-note">Authorized personnel only · Session protected by CSRF &amp; scrypt verification.</p>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

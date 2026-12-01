@@ -43,9 +43,10 @@ const stub = http.createServer((req, res) => {
     const a = await get('/'); ok('anonymous → /login?next=', a.status === 302 && a.headers.get('location') === '/login?next=%2F');
     const c = await get('/?tab=orders', 'as=cust'); ok('signed-in non-admin → /login', c.status === 302 && /^\/login/.test(c.headers.get('location')));
     const lc = await (await get('/login', 'as=cust')).text(); ok('…and the login page says they are not an admin', /not an admin/.test(lc));
-    const l = await (await get('/login')).text(); ok('login page: Google link carries app=dashboard', /\/auth\/google\?app=dashboard/.test(l));
+    const l = await (await get('/login')).text(); ok('login page: Google login removed from admin dashboard', !/\/auth\/google\?app=dashboard/.test(l) && /Admin Sign In/.test(l) && /auth-split/.test(l));
     ok('login page: username/password form posts to /auth/admin-login', /action="\/auth\/admin-login"/.test(l) && /name="username"/.test(l) && /type="password"/.test(l));
     ok('login error messages', /Wrong username or password/.test(await (await get('/login?e=badcreds')).text()));
+    ok('pw_only error renders cleanly', /administrator username and password/.test(await (await get('/login?e=pw_only')).text()));
     ok('csrf error message renders cleanly', /origin was rejected/.test(await (await get('/login?e=csrf')).text()));
     ok('header search inventory bar is removed', !/Search inventory/.test(l));
     const csrfPost = await fetch(`http://localhost:${PORT}/auth/admin-login`, { method: 'POST', redirect: 'manual', headers: { accept: 'text/html', 'content-type': 'application/x-www-form-urlencoded' }, body: 'username=x&password=y' });

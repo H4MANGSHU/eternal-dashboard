@@ -4,6 +4,17 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var csrf = ($('meta[name="csrf"]') || {}).content || '';
 
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pw-toggle]');
+    if (!btn) return;
+    var inp = document.getElementById(btn.dataset.pwToggle);
+    if (!inp) return;
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.textContent = show ? 'Hide' : 'Show';
+    btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
   function api(url, body) {
     return fetch(url, {
       method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin',

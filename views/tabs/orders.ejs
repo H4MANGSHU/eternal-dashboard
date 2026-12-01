@@ -1,6 +1,6 @@
 <div class="panel tbl-card"><div class="tbl-scroll"><table class="tbl"><thead><tr><th>Order</th><th>Piece &amp; Customer</th><th>Ship to</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>
 <% if (!data.rows.length) { %><tr><td colspan="8" class="muted empty-cell">No orders yet.</td></tr><% } %>
-<% data.rows.forEach(function(r){ const st = r.ship_to || {}; %><tr><td><b><%= r.order_no %></b></td><td><% if (r.item_name) { %><b><%= r.item_name %></b><br><% } %><span class="fs12 muted"><%= r.email %></span></td>
+<% data.rows.forEach(function(r){ const st = r.ship_to || {}; %><tr><td><b><%= r.order_no %></b></td><td><div class="sl-prod-cell"><% if (r.item_thumb) { %><img class="thumb" src="<%= r.item_thumb %>" alt="" width="40" height="50" loading="lazy"><% } %><div><% if (r.item_name) { %><b><%= r.item_name %></b><br><% } %><span class="fs12 muted"><%= r.email %></span></div></div></td>
   <td class="fs12"><%= st.name %><br><span class="muted"><%= [st.line1, st.city, st.state, st.pin].filter(Boolean).join(', ') %><% if (st.phone) { %> · <%= st.phone %><% } %></span></td>
   <td class="fs12"><%= new Date(r.created_at).toLocaleString('en-IN') %></td><td><%= r.units %></td><td><b><%= inr(r.total) %></b></td>
   <td class="fs12"><%= r.payment_provider %><% if (r.provider_payment_id && /^(pi|pay)_/.test(r.provider_payment_id)) { %><br><span class="muted"><%= r.provider_payment_id %></span><% } %></td>

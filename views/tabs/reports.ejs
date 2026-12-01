@@ -76,11 +76,11 @@
   <div class="panel"><div class="panel-h"><h3 class="h3">Latest Orders</h3><a class="chip" href="/?tab=orders">All orders</a></div>
     <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>
     <% if (!d.recent.length) { %><tr><td colspan="4" class="muted">No real orders yet</td></tr><% } %>
-    <% d.recent.forEach(function(r){ %><tr><td><b><%= r.order_no %></b><% if (r.item_name) { %><div class="fs12 muted"><%= r.item_name %></div><% } %></td><td class="fs12"><%= r.email %></td><td><%= inr(r.total) %></td><td><span class="badge <%= r.status %>"><%= r.status.replace('_',' ') %></span></td></tr><% }) %></tbody></table></div></div>
+    <% d.recent.forEach(function(r){ %><tr><td><div class="sl-prod-cell"><% if (r.item_thumb) { %><img class="thumb" src="<%= r.item_thumb %>" alt="" width="40" height="50" loading="lazy"><% } %><div><b><%= r.order_no %></b><% if (r.item_name) { %><div class="fs12 muted"><%= r.item_name %></div><% } %></div></div></td><td class="fs12"><%= r.email %></td><td><%= inr(r.total) %></td><td><span class="badge <%= r.status %>"><%= r.status.replace('_',' ') %></span></td></tr><% }) %></tbody></table></div></div>
   <div class="panel"><div class="panel-h"><h3 class="h3">Low stock</h3><span class="muted fs12"><%= d.products.n %> live · <%= d.products.sold_out %> sold out</span></div>
     <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Piece</th><th>Stock</th><th class="tr">Action</th></tr></thead><tbody>
     <% if (!d.low.length) { %><tr><td colspan="3" class="muted">Everything is well stocked</td></tr><% } %>
-    <% d.low.forEach(function(r){ %><tr><td><%= r.brand %> — <%= r.name %></td><td><span class="badge <%= r.stock === 0 ? 'cancelled' : 'processing' %>"><%= r.stock === 0 ? 'sold out' : r.stock %></span></td><td class="tr"><a class="chip" href="/?tab=edit&amp;id=<%= r.id %>">Restock</a></td></tr><% }) %></tbody></table></div></div>
+    <% d.low.forEach(function(r){ %><tr><td><div class="sl-prod-cell"><img class="thumb" src="<%= r.thumb || ('/media/p/' + r.id + '/1.svg') %>" alt="" width="40" height="50" loading="lazy"><span><%= r.brand %> — <%= r.name %></span></div></td><td><span class="badge <%= r.stock === 0 ? 'cancelled' : 'processing' %>"><%= r.stock === 0 ? 'sold out' : r.stock %></span></td><td class="tr"><a class="chip" href="/?tab=edit&amp;id=<%= r.id %>">Restock</a></td></tr><% }) %></tbody></table></div></div>
 </div>
 <div class="split2 mt-m">
   <div class="panel">
