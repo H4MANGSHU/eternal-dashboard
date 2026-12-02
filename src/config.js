@@ -18,11 +18,19 @@ const rawOrigin = env.DASHBOARD_ORIGIN && !(env.VERCEL === '1' && /^http:\/\/loc
   ? env.DASHBOARD_ORIGIN
   : defaultOrigin;
 
+const isVercel = env.VERCEL === '1';
+const rawBackend = env.BACKEND_URL && !(isVercel && /^http:\/\/localhost\b/i.test(env.BACKEND_URL))
+  ? env.BACKEND_URL
+  : (isVercel ? 'https://eternal-backend-henna.vercel.app' : 'http://localhost:4000');
+const rawStore = env.STORE_URL && !(isVercel && /^http:\/\/localhost\b/i.test(env.STORE_URL))
+  ? env.STORE_URL
+  : '';
+
 const cfg = {
   isProd, port,
-  backendUrl: normOrigin(env.BACKEND_URL, 'https://eternal-backend-henna.vercel.app/'),
+  backendUrl: normOrigin(rawBackend, 'https://eternal-backend-henna.vercel.app'),
   origin: normOrigin(rawOrigin, defaultOrigin),
-  storeUrl: env.STORE_URL ? normOrigin(env.STORE_URL, '') : '',
+  storeUrl: rawStore ? normOrigin(rawStore, '') : '',
   allowedHosts: (env.ALLOWED_HOSTS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
 };
 cfg.canonicalHost = new URL(cfg.origin).host.toLowerCase();
