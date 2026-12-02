@@ -31,7 +31,7 @@ const stub = http.createServer((req, res) => {
   if (u === '/api/admin/products/1' && req.method === 'POST') return j(200, { ok: true });
   if (u === '/api/admin/product/1/delete' && req.method === 'POST') return j(200, { ok: true, mode: 'deleted' });
   if (u === '/auth/admin-login' && req.method === 'POST') return j(403, { error: 'Invalid CSRF token' });
-  if (u === '/api/admin/product/5' && req.method === 'GET') return role ? j(200, { ctx: ctx(role), p: { id: 5, name: 'Rose Dress', brand: 'Maison', category: 'Dress', subcategory: '', gender: 'Women', price_inr: 1499, stock: 3, active: true, description: 'Soft crepe', sizes: 'S, M', color: 'Rose', material: '', images: ['/media/u/7'] }, ...DATA.meta }) : j(401, { error: 'Please sign in' });
+  if (u === '/api/admin/product/5' && req.method === 'GET') return role ? j(200, { ctx: ctx(role), p: { id: 5, name: 'Rose Dress', brand: 'Maison', category: 'Dress', subcategory: '', gender: 'Women', price_inr: 499, stock: 3, active: true, description: 'Soft crepe', sizes: 'S, M', color: 'Rose', material: '', images: ['/media/u/7'] }, ...DATA.meta }) : j(401, { error: 'Please sign in' });
   j(404, { error: 'Not found' });
 });
 

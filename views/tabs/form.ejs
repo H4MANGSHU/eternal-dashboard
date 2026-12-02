@@ -14,7 +14,7 @@
         <div><label class="lbl" for="f-gen">For</label><select class="field" id="f-gen" name="gender"><% data.genders.forEach(function(c){ %><option <%= P.gender===c?'selected':'' %>><%= c %></option><% }) %></select></div>
       </div>
       <div class="fpair">
-        <div><label class="lbl" for="f-price">Price (₹) *</label><input class="field" id="f-price" name="price_inr" type="number" min="1" max="1000000" step="1" value="<%= P.price_inr %>" required></div>
+        <div><label class="lbl" for="f-price">Price (₹49–499, ending 49/99) *</label><input class="field" id="f-price" name="price_inr" type="number" min="49" max="499" step="1" value="<%= P.price_inr %>" placeholder="e.g. 299 or 449" required></div>
         <div><label class="lbl" for="f-stock">Stock (units)</label><input class="field" id="f-stock" name="stock" type="number" min="0" step="1" value="<%= P.stock %>"></div>
       </div>
       <div class="fpair">
